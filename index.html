@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUT URL Generator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap');
+
+    :root {
+      --bg: #131313;
+      --bg2: #1a1a1a;
+      --bg3: #202020;
+      --border: #2a2a2a;
+      --border-bright: #3a3a3a;
+      --text: #e0e0e0;
+      --text-dim: #888;
+      --text-dimmer: #555;
+      --accent: #fbff24;
+      --accent-dim: rgba(251, 255, 36, 0.15);
+      --accent-glow: rgba(251, 255, 36, 0.08);
+      --green: #24cc5c;
+      --green-dim: rgba(36, 204, 92, 0.15);
+      --mono: 'Share Tech Mono', monospace;
+      --display: 'Barlow Condensed', sans-serif;
+      --body: 'Barlow', sans-serif;
+      --radius: 4px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* GRID BACKGROUND */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(251,255,36,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(251,255,36,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── HEADER ─────────────────────────────────────── */
+    header {
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(19,19,19,0.95);
+      backdrop-filter: blur(8px);
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo-mark svg { display: block; }
+
+    .header-text {}
+    .header-title {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(18px, 3vw, 22px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1;
+    }
+    .header-title span { color: var(--accent); }
+
+    .header-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dimmer);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .header-badge {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 4px 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ─── MAIN ────────────────────────────────────────── */
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* ─── SECTION LABEL ─────────────────────────────────── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-dimmer);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── CARD ─────────────────────────────────────────── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+
+    .card:focus-within {
+      border-color: var(--border-bright);
+    }
+
+    /* ─── CONTROLS GRID ──────────────────────────────── */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-value {
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    /* SLIDER */
+    .slider-wrap {
+      position: relative;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border-bright);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(251,255,36,0.5);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 14px rgba(251,255,36,0.7);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 8px rgba(251,255,36,0.5);
+    }
+
+    input[type="range"].green-range::-webkit-slider-thumb {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(36,204,92,0.5);
+    }
+
+    /* SELECT */
+    select {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border-bright);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23888' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      min-height: 48px;
+      transition: border-color 0.2s;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    /* NUMBER INPUT */
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border-bright);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      outline: none;
+      min-height: 48px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-dim);
+    }
+
+    /* CHECKBOX ROW */
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .custom-checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-bright);
+      border-radius: 2px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .checkbox-group input[type="checkbox"] { display: none; }
+
+    .checkbox-group input[type="checkbox"]:checked + .custom-checkbox {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .checkbox-group input[type="checkbox"]:checked + .custom-checkbox::after {
+      content: '';
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #000;
+      border-bottom: 2px solid #000;
+      transform: rotate(-45deg) translateY(-2px);
+      display: block;
+    }
+
+    .checkbox-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* ─── VISUAL PREVIEW ──────────────────────────────── */
+    .preview-section {}
+
+    .lut-visualizer {
+      height: 80px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    #lut-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preview-meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dimmer);
+      letter-spacing: 0.1em;
+    }
+
+    .meta-item span {
+      color: var(--green);
+    }
+
+    /* ─── URL OUTPUT ──────────────────────────────────── */
+    .url-output-area {
+      position: relative;
+    }
+
+    .url-display {
+      background: var(--bg);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      word-break: break-all;
+      line-height: 1.7;
+      min-height: 80px;
+      max-height: 160px;
+      overflow-y: auto;
+      transition: border-color 0.2s;
+    }
+
+    .url-display:hover {
+      border-color: var(--border-bright);
+    }
+
+    .url-display .url-scheme { color: var(--text-dimmer); }
+    .url-display .url-host { color: var(--accent); }
+    .url-display .url-path { color: var(--text); }
+    .url-display .url-param-key { color: var(--text-dim); }
+    .url-display .url-param-val { color: var(--green); }
+    .url-display .url-sep { color: var(--text-dimmer); }
+
+    .url-byte-count {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dimmer);
+      margin-top: 8px;
+      letter-spacing: 0.1em;
+    }
+
+    .url-byte-count span { color: var(--accent); }
+
+    /* ─── ACTION BUTTONS ─────────────────────────────── */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .btn {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0 24px;
+      height: 48px;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 140px;
+      justify-content: center;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.15s;
+    }
+
+    .btn:hover::after { background: rgba(255,255,255,0.06); }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(251,255,36,0.35);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .btn-secondary:hover {
+      background: var(--green-dim);
+      box-shadow: 0 0 14px rgba(36,204,92,0.2);
+    }
+
+    .btn-ghost {
+      background: var(--bg3);
+      color: var(--text-dim);
+      border: 1px solid var(--border-bright);
+    }
+
+    .btn-ghost:hover { color: var(--text); }
+
+    .btn svg { flex-shrink: 0; }
+
+    /* ─── COPY FEEDBACK ──────────────────────────────── */
+    .copy-toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--green);
+      color: #000;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      border-radius: var(--radius);
+      z-index: 1000;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .copy-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ─── LUT DATA PREVIEW ───────────────────────────── */
+    .lut-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .lut-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .lut-table th {
+      background: var(--bg3);
+      color: var(--text-dimmer);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+
+    .lut-table td {
+      padding: 5px 12px;
+      border-bottom: 1px solid rgba(42,42,42,0.5);
+      color: var(--text-dim);
+    }
+
+    .lut-table tr:last-child td { border-bottom: none; }
+
+    .lut-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .lut-table-container {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* ─── CHANNEL PANEL ─────────────────────────────── */
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .channels-grid { grid-template-columns: 1fr; }
+    }
+
+    .channel-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .channel-name {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .ch-r { color: #ff6b6b; }
+    .ch-g { color: var(--green); }
+    .ch-b { color: #6ba4ff; }
+
+    .channel-mini-input {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ─── SCROLLBAR ──────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────── */
+    @media (max-width: 600px) {
+      header { padding: 16px; }
+      main { padding: 20px 14px 60px; }
+      .controls-grid { grid-template-columns: 1fr 1fr; }
+      .action-row { flex-direction: column; }
+      .btn { flex: unset; width: 100%; }
+      .header-badge { display: none; }
+    }
+
+    @media (max-width: 380px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── ANIMATIONS ─────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.2s; }
+
+    .url-display {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-bright) var(--bg);
+    }
+
+    /* Pulse on update */
+    @keyframes pulse-border {
+      0%   { border-color: var(--accent); }
+      100% { border-color: var(--border-bright); }
+    }
+
+    .url-updated {
+      animation: pulse-border 0.6s ease forwards;
+    }
+
+    /* ─── DIVIDER ────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* highlight row accent */
+    .lut-table td.val-r { color: #ff6b6b; }
+    .lut-table td.val-g { color: var(--green); }
+    .lut-table td.val-b { color: #6ba4ff; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <rect x="1" y="7" width="6" height="12" fill="#fbff24"/>
+      <rect x="7" y="3" width="6" height="16" fill="#fbff24" opacity="0.7"/>
+      <rect x="13" y="1" width="6" height="18" fill="#fbff24" opacity="0.4"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <div class="header-title">LUT<span>·</span>FORGE</div>
+    <div class="header-sub">256 × 16 Custom LUT Generator</div>
+  </div>
+  <div class="header-badge">● Live</div>
+</header>
+
+<main>
+
+  <!-- CURVE SETTINGS -->
+  <div class="section-label">01 — Curve Parameters</div>
+  <div class="card">
+    <div class="controls-grid">
+
+      <div class="control-group">
+        <div class="control-label">Curve Type</div>
+        <select id="curveType">
+          <option value="linear">Linear</option>
+          <option value="scurve" selected>S-Curve</option>
+          <option value="log">Log</option>
+          <option value="gamma">Gamma</option>
+          <option value="flat">Flat (1:1)</option>
+          <option value="inverse">Inverse</option>
+          <option value="custom">Custom Bezier</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Gamma</span>
+          <span class="control-value" id="gammaVal">1.00</span>
+        </div>
+        <input type="range" id="gamma" min="0.1" max="3.0" step="0.01" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Contrast</span>
+          <span class="control-value" id="contrastVal">1.00</span>
+        </div>
+        <input type="range" id="contrast" min="0.1" max="3.0" step="0.01" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Lift (Blacks)</span>
+          <span class="control-value" id="liftVal">0</span>
+        </div>
+        <input type="range" id="lift" min="-100" max="100" step="1" value="0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Gain (Whites)</span>
+          <span class="control-value" id="gainVal">255</span>
+        </div>
+        <input type="range" id="gain" min="0" max="510" step="1" value="255">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>S-Curve Strength</span>
+          <span class="control-value" id="strengthVal">0.30</span>
+        </div>
+        <input type="range" id="strength" min="0.0" max="1.0" step="0.01" value="0.3">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CHANNEL CONTROLS -->
+  <div class="section-label">02 — Per-Channel Adjustments</div>
+  <div class="card">
+    <div class="channels-grid">
+
+      <div class="channel-card">
+        <div class="channel-name ch-r">Red</div>
+        <div class="channel-mini-input">
+          <div class="control-label">
+            <span>Gain</span>
+            <span class="control-value" id="rGainVal">1.00</span>
+          </div>
+          <input type="range" id="rGain" min="0" max="2" step="0.01" value="1.0">
+          <div class="control-label" style="margin-top:8px">
+            <span>Offset</span>
+            <span class="control-value" id="rOffsetVal">0</span>
+          </div>
+          <input type="range" id="rOffset" min="-128" max="128" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="channel-card">
+        <div class="channel-name ch-g">Green</div>
+        <div class="channel-mini-input">
+          <div class="control-label">
+            <span>Gain</span>
+            <span class="control-value" id="gGainVal">1.00</span>
+          </div>
+          <input type="range" id="gGain" min="0" max="2" step="0.01" value="1.0">
+          <div class="control-label" style="margin-top:8px">
+            <span>Offset</span>
+            <span class="control-value" id="gOffsetVal">0</span>
+          </div>
+          <input type="range" id="gOffset" min="-128" max="128" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="channel-card">
+        <div class="channel-name ch-b">Blue</div>
+        <div class="channel-mini-input">
+          <div class="control-label">
+            <span>Gain</span>
+            <span class="control-value" id="bGainVal">1.00</span>
+          </div>
+          <input type="range" id="bGain" min="0" max="2" step="0.01" value="1.0">
+          <div class="control-label" style="margin-top:8px">
+            <span>Offset</span>
+            <span class="control-value" id="bOffsetVal">0</span>
+          </div>
+          <input type="range" id="bOffset" min="-128" max="128" step="1" value="0">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- URL CONFIG -->
+  <div class="section-label">03 — URL Configuration</div>
+  <div class="card">
+    <div class="controls-grid">
+
+      <div class="control-group" style="grid-column: span 2;">
+        <div class="control-label">Base URL</div>
+        <input type="text" id="baseUrl" value="https://lut.example.com/apply"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border-bright);color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 12px;border-radius:var(--radius);outline:none;min-height:48px;transition:border-color 0.2s,box-shadow 0.2s;"
+          spellcheck="false">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">Parameter Name</div>
+        <input type="text" id="paramName" value="lut"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border-bright);color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 12px;border-radius:var(--radius);outline:none;min-height:48px;transition:border-color 0.2s;"
+          spellcheck="false">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">Encoding</div>
+        <select id="encoding">
+          <option value="hex">Hex (compact)</option>
+          <option value="base64" selected>Base64</option>
+          <option value="csv">CSV (raw)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="checkbox-group">
+          <input type="checkbox" id="includeVersion" checked>
+          <div class="custom-checkbox"></div>
+          <span class="checkbox-label">Include version tag</span>
+        </label>
+      </div>
+
+      <div class="control-group">
+        <label class="checkbox-group">
+          <input type="checkbox" id="separateChannels">
+          <div class="custom-checkbox"></div>
+          <span class="checkbox-label">Separate channel params</span>
+        </label>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="section-label">04 — LUT Preview</div>
+  <div class="card preview-section">
+    <div class="lut-visualizer">
+      <canvas id="lut-canvas"></canvas>
+    </div>
+    <div class="preview-meta">
+      <div class="meta-item">SIZE <span>256 × 16</span></div>
+      <div class="meta-item">ENTRIES <span>256</span></div>
+      <div class="meta-item">BIT DEPTH <span>8-bit</span></div>
+      <div class="meta-item">CHANNELS <span>RGB</span></div>
+      <div class="meta-item">DOMAIN <span id="metaDomain">0–255</span></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="lut-table-wrap">
+      <div class="lut-table-container">
+        <table class="lut-table">
+          <thead>
+            <tr>
+              <th>IDX</th>
+              <th>IN</th>
+              <th>R OUT</th>
+              <th>G OUT</th>
+              <th>B OUT</th>
+              <th>PREVIEW</th>
+            </tr>
+          </thead>
+          <tbody id="lut-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="section-label">05 — Generated URL</div>
+  <div class="card">
+    <div class="url-output-area">
+      <div class="url-display" id="urlDisplay"></div>
+      <div class="url-byte-count">URL length: <span id="urlLength">0</span> chars &nbsp;|&nbsp; LUT data: <span id="lutDataSize">0</span> bytes encoded</div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" id="btnCopyURL">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3a1 1 0 0 1 1-1h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Copy URL
+      </button>
+      <button class="btn btn-secondary" id="btnSaveLUT">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Save .cube File
+      </button>
+      <button class="btn btn-ghost" id="btnReset">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8a5 5 0 1 0 1-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M1 5l2 2 2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Reset
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<div class="copy-toast" id="copyToast">✓ Copied to Clipboard</div>
+
+<script>
+  // ─── STATE ────────────────────────────────────────────────────
+  const LUT_SIZE = 256;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function clamp255(v) { return Math.round(clamp(v, 0, 255)); }
+
+  function getParams() {
+    return {
+      curveType: document.getElementById('curveType').value,
+      gamma:     parseFloat(document.getElementById('gamma').value),
+      contrast:  parseFloat(document.getElementById('contrast').value),
+      lift:      parseFloat(document.getElementById('lift').value),
+      gain:      parseFloat(document.getElementById('gain').value),
+      strength:  parseFloat(document.getElementById('strength').value),
+      rGain:     parseFloat(document.getElementById('rGain').value),
+      rOffset:   parseFloat(document.getElementById('rOffset').value),
+      gGain:     parseFloat(document.getElementById('gGain').value),
+      gOffset:   parseFloat(document.getElementById('gOffset').value),
+      bGain:     parseFloat(document.getElementById('bGain').value),
+      bOffset:   parseFloat(document.getElementById('bOffset').value),
+    };
+  }
+
+  // ─── LUT COMPUTATION ─────────────────────────────────────────
+  function computeLUT(p) {
+    const lut = { r: new Uint8Array(LUT_SIZE), g: new Uint8Array(LUT_SIZE), b: new Uint8Array(LUT_SIZE) };
+
+    for (let i = 0; i < LUT_SIZE; i++) {
+      let t = i / 255;
+
+      // Apply curve
+      switch (p.curveType) {
+        case 'linear':  /* t unchanged */ break;
+        case 'scurve': {
+          const s = p.strength * 2;
+          t = t < 0.5
+            ? 0.5 * Math.pow(2 * t, 1 + s)
+            : 1 - 0.5 * Math.pow(2 * (1 - t), 1 + s);
+          break;
+        }
+        case 'log':     t = Math.log(1 + t * 9) / Math.log(10); break;
+        case 'gamma':   /* handled below */ break;
+        case 'flat':    t = i / 255; break;
+        case 'inverse': t = 1 - t; break;
+        case 'custom': {
+          // Cubic bezier approximation P0=0,P1=strength,P2=1-strength,P3=1
+          const s = p.strength;
+          const u = 1 - t;
+          t = 3*u*u*t*s + 3*u*t*t*(1-s) + t*t*t;
+          break;
+        }
+      }
+
+      // Gamma
+      if (p.curveType !== 'flat') {
+        t = Math.pow(Math.max(0, t), 1.0 / p.gamma);
+      }
+
+      // Contrast (around midpoint)
+      t = ((t - 0.5) * p.contrast) + 0.5;
+
+      // Lift / Gain remap
+      const liftN = p.lift / 255;
+      const gainN = p.gain / 255;
+      t = liftN + t * (gainN - liftN);
+
+      t = clamp(t, 0, 1);
+      const base = clamp255(t * 255);
+
+      lut.r[i] = clamp255(base * p.rGain + p.rOffset);
+      lut.g[i] = clamp255(base * p.gGain + p.gOffset);
+      lut.b[i] = clamp255(base * p.bGain + p.bOffset);
+    }
+
+    return lut;
+  }
+
+  // ─── ENCODE LUT DATA ─────────────────────────────────────────
+  function encodeLUT(lut, encoding, separateChannels) {
+    if (separateChannels) {
+      const encCh = ch => {
+        const arr = lut[ch];
+        if (encoding === 'hex') return Array.from(arr).map(v => v.toString(16).padStart(2,'0')).join('');
+        if (encoding === 'base64') return btoa(String.fromCharCode(...arr));
+        return Array.from(arr).join(',');
+      };
+      return { r: encCh('r'), g: encCh('g'), b: encCh('b') };
+    }
+
+    // Interleaved RGB
+    const buf = new Uint8Array(LUT_SIZE * 3);
+    for (let i = 0; i < LUT_SIZE; i++) {
+      buf[i*3]   = lut.r[i];
+      buf[i*3+1] = lut.g[i];
+      buf[i*3+2] = lut.b[i];
+    }
+
+    if (encoding === 'hex') {
+      return { combined: Array.from(buf).map(v => v.toString(16).padStart(2,'0')).join('') };
+    }
+    if (encoding === 'base64') {
+      return { combined: btoa(String.fromCharCode(...buf)) };
+    }
+    // CSV
+    return { combined: Array.from(buf).join(',') };
+  }
+
+  // ─── BUILD URL ───────────────────────────────────────────────
+  function buildURL(lut, p) {
+    const base      = document.getElementById('baseUrl').value.trim() || 'https://lut.example.com/apply';
+    const paramName = document.getElementById('paramName').value.trim() || 'lut';
+    const encoding  = document.getElementById('encoding').value;
+    const separate  = document.getElementById('separateChannels').checked;
+    const version   = document.getElementById('includeVersion').checked;
+
+    const encoded = encodeLUT(lut, encoding, separate);
+
+    const params = new URLSearchParams();
+    if (version) params.set('v', '1');
+    params.set('size', '256x16');
+    params.set('enc', encoding);
+
+    if (separate) {
+      params.set(paramName + '_r', encoded.r);
+      params.set(paramName + '_g', encoded.g);
+      params.set(paramName + '_b', encoded.b);
+    } else {
+      params.set(paramName, encoded.combined);
+    }
+
+    return `${base}?${params.toString()}`;
+  }
+
+  // ─── RENDER URL ──────────────────────────────────────────────
+  function renderURL(url) {
+    const display = document.getElementById('urlDisplay');
+    try {
+      const u = new URL(url);
+      const scheme = u.protocol + '//';
+      const host   = u.host;
+      const path   = u.pathname;
+
+      let paramHTML = '';
+      let first = true;
+      u.searchParams.forEach((val, key) => {
+        const sep = first ? '?' : '&';
+        first = false;
+        const shortVal = val.length > 60 ? val.substring(0, 57) + '…' : val;
+        paramHTML += `<span class="url-sep">${sep}</span><span class="url-param-key">${key}</span><span class="url-sep">=</span><span class="url-param-val">${shortVal}</span>`;
+      });
+
+      display.innerHTML =
+        `<span class="url-scheme">${scheme}</span>` +
+        `<span class="url-host">${host}</span>` +
+        `<span class="url-path">${path}</span>` +
+        paramHTML;
+    } catch(e) {
+      display.textContent = url;
+    }
+
+    display.classList.remove('url-updated');
+    void display.offsetWidth;
+    display.classList.add('url-updated');
+
+    document.getElementById('urlLength').textContent = url.length.toLocaleString();
+
+    // LUT data size
+    const enc = document.getElementById('encoding').value;
+    const dataBytes = enc === 'base64'
+      ? Math.round(LUT_SIZE * 3 * 4/3)
+      : enc === 'hex'
+      ? LUT_SIZE * 3 * 2
+      : LUT_SIZE * 3 * 4; // approx csv
+    document.getElementById('lutDataSize').textContent = (LUT_SIZE * 3).toLocaleString();
+  }
+
+  // ─── DRAW CANVAS ─────────────────────────────────────────────
+  function drawCanvas(lut) {
+    const canvas = document.getElementById('lut-canvas');
+    const rect   = canvas.parentElement.getBoundingClientRect();
+    const W = Math.round(rect.width) || 900;
+    const H = 80;
+    canvas.width  = W;
+    canvas.height = H;
+
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw each column as a color swatch
+    for (let i = 0; i < LUT_SIZE; i++) {
+      const x = Math.round(i / LUT_SIZE * W);
+      const w = Math.max(1, Math.round(W / LUT_SIZE));
+      const r = lut.r[i], g = lut.g[i], b = lut.b[i];
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(x, 0, w, H);
+    }
+
+    // Input identity line (white, subtle)
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth   = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.moveTo(0, H);
+    ctx.lineTo(W, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ─── POPULATE TABLE ──────────────────────────────────────────
+  function populateTable(lut) {
+    const tbody = document.getElementById('lut-tbody');
+    const ROWS = 32; // show 32 sampled rows
+    const step = Math.floor(LUT_SIZE / ROWS);
+    let html = '';
+
+    for (let row = 0; row < ROWS; row++) {
+      const i = row * step;
+      const r = lut.r[i], g = lut.g[i], b = lut.b[i];
+      const hexColor = '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+      html += `<tr>
+        <td style="color:var(--text-dimmer)">${i.toString().padStart(3,'0')}</td>
+        <td>${i}</td>
+        <td class="val-r">${r}</td>
+        <td class="val-g">${g}</td>
+        <td class="val-b">${b}</td>
+        <td><span class="swatch" style="background:${hexColor}"></span>${hexColor}</td>
+      </tr>`;
+    }
+
+    tbody.innerHTML = html;
+  }
+
+  // ─── GENERATE .CUBE FILE ─────────────────────────────────────
+  function generateCubeFile(lut) {
+    const lines = [
+      'TITLE "LUT-Forge Custom 1D LUT"',
+      'LUT_1D_SIZE 256',
+      '',
+      '# Generated by LUT Forge',
+      '# https://lutforge.io',
+      '',
+    ];
+
+    for (let i = 0; i < LUT_SIZE; i++) {
+      const r = (lut.r[i] / 255).toFixed(6);
+      const g = (lut.g[i] / 255).toFixed(6);
+      const b = (lut.b[i] / 255).toFixed(6);
+      lines.push(`${r} ${g} ${b}`);
+    }
+
+    return lines.join('\n');
+  }
+
+  // ─── MAIN UPDATE ─────────────────────────────────────────────
+  let currentLUT = null;
+  let currentURL = '';
+
+  function update() {
+    const p   = getParams();
+    const lut = computeLUT(p);
+    currentLUT = lut;
+
+    const url = buildURL(lut, p);
+    currentURL = url;
+
+    renderURL(url);
+    drawCanvas(lut);
+    populateTable(lut);
+
+    // Update displayed values
+    document.getElementById('gammaVal').textContent   = p.gamma.toFixed(2);
+    document.getElementById('contrastVal').textContent = p.contrast.toFixed(2);
+    document.getElementById('liftVal').textContent    = Math.round(p.lift);
+    document.getElementById('gainVal').textContent    = Math.round(p.gain);
+    document.getElementById('strengthVal').textContent = p.strength.toFixed(2);
+    document.getElementById('rGainVal').textContent   = p.rGain.toFixed(2);
+    document.getElementById('rOffsetVal').textContent = Math.round(p.rOffset);
+    document.getElementById('gGainVal').textContent   = p.gGain.toFixed(2);
+    document.getElementById('gOffsetVal').textContent = Math.round(p.gOffset);
+    document.getElementById('bGainVal').textContent   = p.bGain.toFixed(2);
+    document.getElementById('bOffsetVal').textContent = Math.round(p.bOffset);
+  }
+
+  // ─── COPY TOAST ───────────────────────────────────────────────
+  function showToast(msg) {
+    const toast = document.getElementById('copyToast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // ─── BUTTONS ─────────────────────────────────────────────────
+  document.getElementById('btnCopyURL').addEventListener('click', () => {
+    if (!currentURL) return;
+    navigator.clipboard.writeText(currentURL)
+      .then(() => showToast('✓ URL Copied to Clipboard'))
+      .catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = currentURL;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('✓ URL Copied to Clipboard');
+      });
+  });
+
+  document.getElementById('btnSaveLUT').addEventListener('click', () => {
+    if (!currentLUT) return;
+    const cube = generateCubeFile(currentLUT);
+    const blob = new Blob([cube], { type: 'text/plain' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'custom-lut.cube';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('✓ .cube File Saved');
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    document.getElementById('curveType').value = 'scurve';
+    document.getElementById('gamma').value     = '1.0';
+    document.getElementById('contrast').value  = '1.0';
+    document.getElementById('lift').value      = '0';
+    document.getElementById('gain').value      = '255';
+    document.getElementById('strength').value  = '0.3';
+    document.getElementById('rGain').value     = '1.0';
+    document.getElementById('rOffset').value   = '0';
+    document.getElementById('gGain').value     = '1.0';
+    document.getElementById('gOffset').value   = '0';
+    document.getElementById('bGain').value     = '1.0';
+    document.getElementById('bOffset').value   = '0';
+    document.getElementById('encoding').value  = 'base64';
+    document.getElementById('includeVersion').checked   = true;
+    document.getElementById('separateChannels').checked = false;
+    update();
+  });
+
+  // ─── EVENT LISTENERS ─────────────────────────────────────────
+  const allInputs = document.querySelectorAll('input, select');
+  allInputs.forEach(el => el.addEventListener('input', update));
+
+  // ─── RESIZE ──────────────────────────────────────────────────
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(update, 100);
+  });
+
+  // ─── INIT ─────────────────────────────────────────────────────
+  update();
+</script>
+</body>
+</html>
